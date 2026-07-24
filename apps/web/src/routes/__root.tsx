@@ -26,8 +26,26 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 });
+
+function NotFound() {
+  return (
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-7 py-20">
+      <p className="kicker">404</p>
+      <h1 className="mt-4 text-5xl leading-none text-[var(--ink)] md:text-7xl">
+        Page not found
+      </h1>
+      <p className="mt-6 max-w-2xl text-xl text-[var(--ink-soft)]">
+        The page you requested does not exist.
+      </p>
+      <a className="mt-8 w-fit underline" href="/">
+        Return home
+      </a>
+    </main>
+  );
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
