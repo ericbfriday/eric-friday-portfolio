@@ -33,6 +33,20 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Fails on high or critical advisories in the lockfile.
+      - run: pnpm audit --audit-level=high
+
+      # Cloudflare Workers Builds reads .node-version; it cannot read the Volta
+      # pin in package.json. Fail loudly if the two Node pins drift apart.
+      - name: Check Node pins agree
+        run: |
+          volta="$(node --version)"
+          cf="v$(tr -d '[:space:]' < .node-version)"
+          if [ "$volta" != "$cf" ]; then
+            echo "::error file=.node-version::.node-version says $cf but package.json volta.node resolves to $volta. Update both."
+            exit 1
+          fi
+
       # Build runs before typecheck on purpose: it generates
       # apps/web/src/routeTree.gen.ts, which apps/web/src/router.tsx
       # imports but .gitignore excludes. typecheck fails without it.
