@@ -12,24 +12,32 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Corepack downloads pnpm on first use; never wait for a confirmation prompt.
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
 jobs:
   verify:
     name: CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Actions are pinned to full commit SHAs. Dependabot (github-actions ecosystem)
-      # keeps them current using the version comments on the same line.
+      # Only GitHub-owned actions are used, which lets the repository's Actions
+      # policy be restricted to GitHub-owned actions. Actions are pinned to full
+      # commit SHAs; Dependabot (github-actions ecosystem) keeps them current
+      # using the version comments on the same line.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # pnpm version comes from package.json "packageManager".
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       # Node version comes from package.json "volta.node".
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-          cache: pnpm
+
+      # pnpm comes from the Corepack bundled with Node.js, using the
+      # packageManager pin in package.json (integrity hash included). If a
+      # future Node release stops bundling Corepack, install it first with
+      # `npm install -g corepack`.
+      - run: corepack enable
 
       - run: pnpm install --frozen-lockfile
 

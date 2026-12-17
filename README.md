@@ -31,6 +31,10 @@ pnpm build               # vite build (client + SSR worker)
 pnpm preview             # preview the built Worker locally
 ```
 
+`pnpm typecheck` needs a generated file first: `apps/web/src/router.tsx`
+imports `routeTree.gen.ts`, which is gitignored and only created by `pnpm dev`
+or `pnpm build`. On a fresh clone, run one of those before type-checking.
+
 ## Deploy to Cloudflare Workers
 
 ```bash
